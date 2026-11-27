@@ -226,3 +226,28 @@ In a larger system, testing could be improved by adding more automated tests cov
 Monitoring could be improved by using a centralized logging service to collect logs from different parts of the system. Automated alerts could also be introduced to notify developers about repeated errors. Additional monitoring could track application performance and availability.
 
 These improvements would make it easier to detect problems early and handle incidents before they affect more users.
+
+### GitHub Actions – CI/CD
+
+Septem uses GitHub Actions to automatically validate the application whenever changes are pushed to the repository or a pull request is created.
+
+The workflow performs the following steps:
+
+1. Installs project dependencies.
+2. Runs ESLint to check code quality.
+3. Builds the application.
+4. Runs Vitest unit tests.
+5. Installs Playwright browsers.
+6. Runs Playwright end-to-end tests.
+7. Uploads the Playwright HTML report as a workflow artifact.
+
+**First successful workflow run**
+
+- Commit: `Initial commit: Septem weekly planner`
+- ESLint: Passed
+- Production build: Passed
+- Vitest: 36/36 tests passed
+- Playwright: All E2E tests passed (5 tests)
+- Workflow status: Success
+
+The successful run demonstrates that the automated pipeline can validate the application from a clean GitHub Actions environment.
