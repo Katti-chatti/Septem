@@ -1,0 +1,28 @@
+.week-view {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Tablet */
+@media (max-width: 1199px) {
+  .week-view {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Small tablet */
+@media (max-width: 767px) {
+  .week-view {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 479px) {
+  .week-view {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,196 @@
+/* Septem - Global styles */
+
+:root {
+  font-family: "Nunito Sans", Arial, sans-serif;
+  color: #303044;
+  background-color: #f8f7fc;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Brand colours */
+  --color-primary: #a78bdb;
+  --color-primary-light: #eee7fa;
+
+  /* Supporting pastel colours */
+  --color-lavender: #e9ddfc;
+  --color-peach: #ffe2d5;
+  --color-mint: #d9f3e5;
+  --color-blue: #dcebff;
+
+  /* Neutral colours */
+  --color-background: #f8f7fc;
+  --color-surface: #ffffff;
+  --color-text: #303044;
+  --color-text-muted: #858397;
+  --color-border: #eeedf3;
+
+  /* Shape and spacing */
+  --radius-card: 14px;
+  --radius-button: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 1900px;
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 48px);
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 36px;
+}
+
+.brand h1 {
+  color: var(--color-primary);
+  font-size: 2.5rem;
+  margin-bottom: 4px;
+  font-weight: 800;
+}
+
+.brand p {
+  color: var(--color-text-muted);
+  margin-bottom: 0;
+}
+
+.task-summary {
+  display: flex;
+  gap: 16px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 110px;
+  padding: 16px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 2px 8px rgba(48, 48, 68, 0.04);
+}
+
+.summary-item span {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.summary-item strong {
+  color: var(--color-primary);
+  font-size: 1.4rem;
+}
+
+/* Tablet and mobile */
+@media (max-width: 767px) {
+  .app-container {
+    padding: 20px 16px;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .brand h1 {
+    font-size: 2rem;
+  }
+
+  .task-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .summary-item {
+    min-width: 0;
+    padding: 12px;
+  }
+}
+
+.download-report-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+
+  background: transparent;
+  color: var(--color-primary);
+
+  border: 1px solid var(--color-primary);
+  border-radius: 10px;
+
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.download-report-button::before {
+  content: "↓";
+  font-size: 1.1rem;
+}
+
+.download-report-button:hover {
+  background: var(--color-primary);
+  color: white;
+}
+
+.download-report-button:active {
+  transform: translateY(1px);
+}
+
+.download-report-button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .download-report-button {
+    width: 100%;
+  }
+}
