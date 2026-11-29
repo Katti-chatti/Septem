@@ -15,6 +15,7 @@ interface WeekViewProps {
   ) => void;
   onComplete: (taskId: string) => void;
   onDelete: (taskId: string) => void;
+  onReorder: (date: string, orderedTasks: Task[]) => void;
 }
 
 function WeekView({
@@ -23,13 +24,14 @@ function WeekView({
   onAddTask,
   onComplete,
   onDelete,
+  onReorder,
 }: WeekViewProps) {
   return (
     <div className="week-view">
       {weekDays.map((day) => {
-        const dayTasks = tasks.filter(
-          (task) => task.date === formatDateKey(day),
-        );
+        const dayTasks = tasks
+          .filter((task) => task.date === formatDateKey(day))
+          .sort((a, b) => a.position - b.position);
 
         return (
           <DayColumn
@@ -41,6 +43,9 @@ function WeekView({
             }
             onComplete={onComplete}
             onDelete={onDelete}
+            onReorder={(orderedTasks) =>
+              onReorder(formatDateKey(day), orderedTasks)
+            }
           />
         );
       })}

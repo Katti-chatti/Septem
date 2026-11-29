@@ -81,9 +81,7 @@ test("user can delete a task", async ({ page }) => {
   ).toBeVisible();
 
   // Delete the task
-  await mondayColumn
-    .getByRole("button", { name: "Delete Delete this task" })
-    .click();
+  await mondayColumn.locator(".delete-task-button").click();
 
   // Verify that the task is gone
   await expect(
@@ -154,4 +152,74 @@ test("user can choose a colour for a task", async ({ page }) => {
 
   // Verify that the selected colour was applied
   await expect(taskCard).toHaveCSS("background-color", "rgb(233, 221, 252)");
+});
+
+// Verify that tasks can be reordered using drag and drop
+test("user can reorder tasks within a day", async ({ page }) => {
+  await page.goto("/");
+
+  const mondayColumn = page
+    .locator(".day-column")
+    .filter({ has: page.getByRole("heading", { name: "Monday" }) });
+
+  // Create the first task
+  await mondayColumn.getByRole("button", { name: /add task/i }).click();
+  await mondayColumn.getByLabel("Task title").fill("First task");
+  await mondayColumn.locator('button[type="submit"]').click();
+
+  // Create the second task
+  await mondayColumn.getByRole("button", { name: /add task/i }).click();
+  await mondayColumn.getByLabel("Task title").fill("Second task");
+  await mondayColumn.locator('button[type="submit"]').click();
+
+  // Find the task cards
+  const firstTask = mondayColumn
+    .locator(".task-card")
+    .filter({ has: page.getByRole("heading", { name: "First task" }) });
+
+  const secondTask = mondayColumn
+    .locator(".task-card")
+    .filter({ has: page.getByRole("heading", { name: "Second task" }) });
+
+  // Get the positions of both task cards
+  const firstBox = await firstTask.boundingBox();
+  const secondBox = await secondTask.boundingBox();
+
+  if (!firstBox || !secondBox) {
+    throw new Error("Could not find task card positions");
+  }
+
+  // Start dragging from the centre of the second task
+  await page.mouse.move(
+    secondBox.x + secondBox.width / 2,
+    secondBox.y + secondBox.height / 2,
+  );
+
+  await page.mouse.down();
+
+  // Move gradually towards the first task
+  await page.mouse.move(
+    firstBox.x + firstBox.width / 2,
+    firstBox.y + firstBox.height / 2,
+    { steps: 15 },
+  );
+
+  await page.mouse.up();
+
+  // Verify the new order
+  const taskTitles = mondayColumn.locator(".task-list .task-card h3");
+
+  await expect(taskTitles).toHaveText(["Second task", "First task"]);
+
+  // Refresh the page
+  await page.reload();
+
+  // Verify that the new order persists
+  const refreshedMondayColumn = page
+    .locator(".day-column")
+    .filter({ has: page.getByRole("heading", { name: "Monday" }) });
+
+  await expect(
+    refreshedMondayColumn.locator(".task-list .task-card h3"),
+  ).toHaveText(["Second task", "First task"]);
 });

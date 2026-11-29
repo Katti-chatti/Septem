@@ -10,6 +10,7 @@ const sampleTasks: Task[] = [
     status: "ongoing",
     date: "2026-11-27",
     color: "#FFFFFF",
+    position: 0,
   },
 ];
 

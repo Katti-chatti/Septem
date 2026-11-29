@@ -77,7 +77,15 @@ function App() {
     description: string,
     color: TaskColor,
   ) {
-    const newTask = createTask(title, description, date, color);
+    const dayTasks = tasks.filter((task) => task.date === date);
+
+    const nextPosition =
+      dayTasks.length > 0
+        ? Math.max(...dayTasks.map((task) => task.position)) + 1
+        : 0;
+
+    const newTask = createTask(title, description, date, nextPosition, color);
+
     const updatedTasks = [...tasks, newTask];
 
     if (updateTasks(updatedTasks)) {
@@ -100,6 +108,25 @@ function App() {
     if (updateTasks(updatedTasks)) {
       logEvent("task_deleted", { taskId });
     }
+  }
+
+  function handleReorderTasks(date: string, orderedTasks: Task[]) {
+    const reorderedById = new Map(
+      orderedTasks.map((task, index) => [
+        task.id,
+        { ...task, position: index },
+      ]),
+    );
+
+    const updatedTasks = tasks.map((task) => {
+      if (task.date !== date) {
+        return task;
+      }
+
+      return reorderedById.get(task.id) ?? task;
+    });
+
+    updateTasks(updatedTasks);
   }
 
   return (
@@ -150,6 +177,7 @@ function App() {
         onAddTask={handleAddTask}
         onComplete={handleCompleteTask}
         onDelete={handleDeleteTask}
+        onReorder={handleReorderTasks}
       />
     </main>
   );

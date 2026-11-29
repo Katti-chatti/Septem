@@ -8,4 +8,5 @@ export interface Task {
   color: TaskColor;
   status: TaskStatus;
   date: string;
+  position: number;
 }

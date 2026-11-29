@@ -13,6 +13,7 @@ describe("createTask", () => {
       "Study React",
       "Practise components",
       "2026-11-27",
+      0,
     );
 
     expect(result.title).toBe("Study React");
@@ -29,6 +30,7 @@ describe("createTask", () => {
       "  Study React  ",
       "  Practise components  ",
       "2026-11-27",
+      0,
     );
 
     expect(result.title).toBe("Study React");
@@ -36,19 +38,19 @@ describe("createTask", () => {
   });
 
   it("should use the supplied task colour", () => {
-    const result = createTask("Study React", "", "2026-11-27", "#E9DDFC");
+    const result = createTask("Study React", "", "2026-11-27", 0, "#E9DDFC");
 
     expect(result.color).toBe("#E9DDFC");
   });
 
   it("should throw an error when the title is empty", () => {
-    expect(() => createTask("", "", "2026-11-27")).toThrow(
+    expect(() => createTask("", "", "2026-11-27", 0)).toThrow(
       "Task title cannot be empty",
     );
   });
 
   it("should throw an error when the title contains only whitespace", () => {
-    expect(() => createTask("   ", "", "2026-11-27")).toThrow(
+    expect(() => createTask("   ", "", "2026-11-27", 0)).toThrow(
       "Task title cannot be empty",
     );
   });
@@ -64,6 +66,7 @@ describe("completeTask", () => {
       status: "ongoing",
       date: "2026-11-27",
       color: "#FFFFFF",
+      position: 0,
     },
     {
       id: "2",
@@ -72,6 +75,7 @@ describe("completeTask", () => {
       status: "completed",
       date: "2026-11-27",
       color: "#E9DDFC",
+      position: 1,
     },
   ];
 
@@ -104,6 +108,7 @@ describe("deleteTask", () => {
       status: "ongoing",
       date: "2026-11-27",
       color: "#FFFFFF",
+      position: 0,
     },
     {
       id: "2",
@@ -112,6 +117,7 @@ describe("deleteTask", () => {
       status: "completed",
       date: "2026-11-27",
       color: "#E9DDFC",
+      position: 1,
     },
   ];
 
@@ -145,6 +151,7 @@ describe("getCompletedTaskCount", () => {
       status: "completed",
       date: "2026-11-27",
       color: "#FFFFFF",
+      position: 0,
     },
     {
       id: "2",
@@ -153,6 +160,7 @@ describe("getCompletedTaskCount", () => {
       status: "ongoing",
       date: "2026-11-27",
       color: "#E9DDFC",
+      position: 1,
     },
     {
       id: "3",
@@ -161,6 +169,7 @@ describe("getCompletedTaskCount", () => {
       status: "completed",
       date: "2026-11-27",
       color: "#FFE2D5",
+      position: 2,
     },
   ];
 

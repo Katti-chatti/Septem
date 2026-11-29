@@ -4,12 +4,21 @@ A simple and responsive weekly task planner built with React and TypeScript. Sep
 
 The project was developed as part of a course assignment focusing on frontend development, automated testing, CI/CD, logging, and monitoring.
 
+## Live Demo
+
+Try Septem here:
+
+**[https://septemplanner.onrender.com/](https://septemplanner.onrender.com/)**
+
 ## Features
 
 - **Weekly overview:** View tasks organized into seven daily columns, Monday through Sunday.
 - **Task management:** Create, complete, reopen, and delete tasks.
 - **Task descriptions:** Add additional information to individual tasks.
 - **Task colours:** Choose a colour for each task.
+- **Drag and drop:** Reorder tasks within the same day using drag and drop.
+- **Keyboard accessibility:** Reorder tasks using keyboard controls.
+- **Persistent task order:** Task positions are saved in localStorage and restored after refreshing the page.
 - **Week navigation:** Navigate between weeks or return to the current week.
 - **Task summaries:** See the number of ongoing and completed tasks for the selected week.
 - **Persistent storage:** Tasks are saved in localStorage and remain available after refreshing the page.
@@ -25,6 +34,7 @@ The project was developed as part of a course assignment focusing on frontend de
 - localStorage
 - Vitest
 - Playwright
+- dnd-kit
 - GitHub Actions
 
 ## Getting Started
@@ -101,6 +111,8 @@ The Playwright tests verify important user workflows, including:
 - Deleting tasks.
 - Persisting tasks after refreshing the page.
 - Selecting task colours.
+- Reordering tasks using drag and drop.
+- Persisting the new task order after refreshing the page.
 
 These tests verify that the application works correctly from the user's perspective.
 
@@ -183,7 +195,8 @@ The following results have been achieved during development:
 | Test suite | Tests passed |
 | ---------- | -----------: |
 | Vitest     |           36 |
-| Playwright |            5 |
+| Playwright |            6 |
+| **Total**  |       **42** |
 
 Both test suites completed successfully during local testing.
 
@@ -193,7 +206,7 @@ Both test suites completed successfully during local testing.
 
 The unit tests using Vitest focused on identifying problems in individual functions and utilities. They covered invalid or empty input, task creation and deletion, status changes, date calculations, and localStorage behaviour, including storage failures.
 
-The E2E tests using Playwright focused on complete user workflows. They verified that users could create, complete, and delete tasks, that tasks persisted after refreshing the page, and that task colour selection worked correctly.
+The E2E tests using Playwright focused on complete user workflows. They verified that users could create, complete, and delete tasks, that tasks persisted after refreshing the page, that task colour selection worked correctly, and that tasks could be reordered using drag and drop.
 
 The main difference is that unit tests verify individual parts of the application, while E2E tests verify that multiple parts work together from the user's perspective.
 
@@ -240,14 +253,3 @@ The workflow performs the following steps:
 5. Installs Playwright browsers.
 6. Runs Playwright end-to-end tests.
 7. Uploads the Playwright HTML report as a workflow artifact.
-
-**First successful workflow run**
-
-- Commit: `Initial commit: Septem weekly planner`
-- ESLint: Passed
-- Production build: Passed
-- Vitest: 36/36 tests passed
-- Playwright: All E2E tests passed (5 tests)
-- Workflow status: Success
-
-The successful run demonstrates that the automated pipeline can validate the application from a clean GitHub Actions environment.

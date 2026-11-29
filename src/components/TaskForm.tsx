@@ -39,6 +39,7 @@ function TaskForm({ date, onAddTask, onCancel }: TaskFormProps) {
         id="task-title"
         className="task-form-input"
         type="text"
+        autoComplete="off"
         placeholder="Give your task a name..."
         value={title}
         onChange={(event) => setTitle(event.target.value)}
@@ -50,6 +51,7 @@ function TaskForm({ date, onAddTask, onCancel }: TaskFormProps) {
       <textarea
         id="task-description"
         className="task-form-input task-form-textarea"
+        autoComplete="off"
         placeholder="Add a little more detail..."
         value={description}
         onChange={(event) => setDescription(event.target.value)}

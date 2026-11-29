@@ -6,6 +6,7 @@ export function createTask(
   title: string,
   description: string,
   date: string,
+  position: number,
   color: TaskColor = DEFAULT_TASK_COLOR,
 ): Task {
   const trimmedTitle = title.trim();
@@ -21,6 +22,7 @@ export function createTask(
     status: "ongoing",
     date,
     color,
+    position,
   };
 }
 
