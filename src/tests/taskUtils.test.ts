@@ -3,6 +3,8 @@ import {
   completeTask,
   deleteTask,
   getCompletedTaskCount,
+  moveTask,
+  reorderTasks,
 } from "../utils/taskUtils";
 
 import type { Task } from "../types/task.types";
@@ -188,5 +190,115 @@ describe("getCompletedTaskCount", () => {
 
   it("should return zero when the task list is empty", () => {
     expect(getCompletedTaskCount([])).toBe(0);
+  });
+});
+
+describe("moveTask", () => {
+  const tasks: Task[] = [
+    {
+      id: "source-1",
+      title: "Source one",
+      description: "Keep this description",
+      status: "completed",
+      date: "2026-11-23",
+      color: "#E9DDFC",
+      position: 0,
+    },
+    {
+      id: "source-2",
+      title: "Source two",
+      description: "",
+      status: "ongoing",
+      date: "2026-11-23",
+      color: "#FFFFFF",
+      position: 1,
+    },
+    {
+      id: "destination-1",
+      title: "Destination one",
+      description: "Existing task",
+      status: "ongoing",
+      date: "2026-11-24",
+      color: "#FFE2D5",
+      position: 0,
+    },
+    {
+      id: "unrelated",
+      title: "Unrelated task",
+      description: "Must remain untouched",
+      status: "ongoing",
+      date: "2026-11-25",
+      color: "#D9F3E5",
+      position: 3,
+    },
+  ];
+
+  it("moves before the target, renumbers both days, and preserves other properties", () => {
+    const result = moveTask(tasks, "source-1", "2026-11-24", "destination-1");
+    const movedTask = result.find((task) => task.id === "source-1");
+
+    expect(movedTask).toEqual({
+      ...tasks[0],
+      date: "2026-11-24",
+      position: 0,
+    });
+    expect(result.filter((task) => task.date === "2026-11-23")).toEqual([
+      { ...tasks[1], position: 0 },
+    ]);
+    expect(result.filter((task) => task.date === "2026-11-24")).toEqual([
+      { ...tasks[0], date: "2026-11-24", position: 0 },
+      { ...tasks[2], position: 1 },
+    ]);
+    expect(result.find((task) => task.id === "unrelated")).toBe(tasks[3]);
+  });
+
+  it("appends to an empty destination with position zero", () => {
+    const result = moveTask(tasks, "source-1", "2026-11-26");
+    expect(result.find((task) => task.id === "source-1")).toEqual({
+      ...tasks[0],
+      date: "2026-11-26",
+      position: 0,
+    });
+    expect(result.filter((task) => task.date === "2026-11-23").map((task) => task.position)).toEqual([0]);
+  });
+
+  it("appends to the end of a populated destination when there is no task target", () => {
+    const result = moveTask(tasks, "source-1", "2026-11-24");
+    expect(result.filter((task) => task.date === "2026-11-24")).toEqual([
+      { ...tasks[2], position: 0 },
+      { ...tasks[0], date: "2026-11-24", position: 1 },
+    ]);
+  });
+
+  it("reorders within the same day and keeps positions contiguous", () => {
+    const result = moveTask(tasks, "source-2", "2026-11-23", "source-1");
+    expect(result
+      .filter((task) => task.date === "2026-11-23")
+      .sort((a, b) => a.position - b.position)).toEqual([
+      { ...tasks[1], position: 0 },
+      { ...tasks[0], position: 1 },
+    ]);
+  });
+
+  it("returns the original tasks if the task or target does not exist", () => {
+    expect(moveTask(tasks, "missing", "2026-11-24")).toBe(tasks);
+    expect(moveTask(tasks, "source-1", "2026-11-24", "missing")).toBe(tasks);
+  });
+});
+
+describe("reorderTasks", () => {
+  it("sets contiguous positions for the specified date and leaves other dates untouched", () => {
+    const tasks: Task[] = [
+      { id: "a", title: "A", description: "", status: "ongoing", date: "2026-11-23", color: "#FFFFFF", position: 4 },
+      { id: "other", title: "Other", description: "", status: "ongoing", date: "2026-11-24", color: "#FFFFFF", position: 8 },
+      { id: "b", title: "B", description: "", status: "completed", date: "2026-11-23", color: "#E9DDFC", position: 9 },
+    ];
+
+    const result = reorderTasks(tasks, "2026-11-23", ["b", "a"]);
+    expect(result).toEqual([
+      { ...tasks[0], position: 1 },
+      tasks[1],
+      { ...tasks[2], position: 0 },
+    ]);
   });
 });

@@ -44,3 +44,84 @@ export function deleteTask(tasks: Task[], taskId: string): Task[] {
 export function getCompletedTaskCount(tasks: Task[]): number {
   return tasks.filter((task) => task.status === "completed").length;
 }
+
+function setDayPositions(tasks: Task[], date: string): Task[] {
+  return tasks.map((task, position) => ({ ...task, date, position }));
+}
+
+export function reorderTasks(
+  tasks: Task[],
+  date: string,
+  orderedTaskIds: string[],
+): Task[] {
+  const dayTasks = tasks
+    .filter((task) => task.date === date)
+    .sort((a, b) => a.position - b.position);
+  const tasksById = new Map(dayTasks.map((task) => [task.id, task]));
+  const orderedTasks = orderedTaskIds
+    .map((taskId) => tasksById.get(taskId))
+    .filter((task): task is Task => task !== undefined);
+
+  for (const task of dayTasks) {
+    if (!orderedTaskIds.includes(task.id)) {
+      orderedTasks.push(task);
+    }
+  }
+
+  const positionedTasks = setDayPositions(orderedTasks, date);
+  const positionedById = new Map(
+    positionedTasks.map((task) => [task.id, task]),
+  );
+
+  return tasks.map((task) => positionedById.get(task.id) ?? task);
+}
+
+export function moveTask(
+  tasks: Task[],
+  taskId: string,
+  destinationDate: string,
+  beforeTaskId?: string,
+): Task[] {
+  const movedTask = tasks.find((task) => task.id === taskId);
+  if (!movedTask) return tasks;
+
+  const sourceDate = movedTask.date;
+  const sourceTasks = tasks
+    .filter((task) => task.date === sourceDate && task.id !== taskId)
+    .sort((a, b) => a.position - b.position);
+
+  const destinationTasks = sourceDate === destinationDate
+    ? sourceTasks
+    : tasks
+        .filter((task) => task.date === destinationDate)
+        .sort((a, b) => a.position - b.position);
+
+  const targetIndex = beforeTaskId
+    ? destinationTasks.findIndex((task) => task.id === beforeTaskId)
+    : -1;
+
+  if (beforeTaskId && targetIndex < 0) return tasks;
+
+  const insertionIndex = targetIndex < 0 ? destinationTasks.length : targetIndex;
+  const updatedDestinationTasks = [...destinationTasks];
+  updatedDestinationTasks.splice(insertionIndex, 0, {
+    ...movedTask,
+    date: destinationDate,
+  });
+
+  const updatedTasks = sourceDate === destinationDate
+    ? reorderTasks(
+        tasks,
+        sourceDate,
+        updatedDestinationTasks.map((task) => task.id),
+      )
+    : [
+        ...tasks.filter(
+          (task) => task.date !== sourceDate && task.date !== destinationDate,
+        ),
+        ...setDayPositions(sourceTasks, sourceDate),
+        ...setDayPositions(updatedDestinationTasks, destinationDate),
+      ];
+
+  return updatedTasks;
+}

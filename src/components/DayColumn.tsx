@@ -1,25 +1,12 @@
 import type { Task } from "../types/task.types";
 import { useState } from "react";
+import { useDroppable } from "@dnd-kit/core";
 import TaskForm from "./TaskForm";
 import { formatDateKey } from "../utils/dateUtils";
 import "./DayColumn.css";
 import type { TaskColor } from "../utils/taskColor";
 import SortableTaskCard from "./SortableTaskCard";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  KeyboardSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  arrayMove,
-  sortableKeyboardCoordinates,
-} from "@dnd-kit/sortable";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 
 interface DayColumnProps {
   date: Date;
@@ -27,7 +14,10 @@ interface DayColumnProps {
   onAddTask: (title: string, description: string, color: TaskColor) => void;
   onComplete: (taskId: string) => void;
   onDelete: (taskId: string) => void;
-  onReorder: (orderedTasks: Task[]) => void;
+  dragId: string;
+  isDropTarget: boolean;
+  insertionTargetTaskId?: string;
+  insertionPosition?: "before" | "after";
 }
 
 function DayColumn({
@@ -36,39 +26,20 @@ function DayColumn({
   onAddTask,
   onComplete,
   onDelete,
-  onReorder,
+  dragId,
+  isDropTarget,
+  insertionTargetTaskId,
+  insertionPosition,
 }: DayColumnProps) {
   const [showForm, setShowForm] = useState(false);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-
-    if (!over || active.id === over.id) {
-      return;
-    }
-
-    const oldIndex = tasks.findIndex((task) => task.id === active.id);
-
-    const newIndex = tasks.findIndex((task) => task.id === over.id);
-
-    const reorderedTasks = arrayMove(tasks, oldIndex, newIndex);
-
-    onReorder(reorderedTasks);
-  }
+  const { setNodeRef } = useDroppable({ id: dragId });
+  const isEmptyDropTarget = isDropTarget && tasks.length === 0;
 
   return (
-    <div className="day-column">
+    <div
+      ref={setNodeRef}
+      className={`day-column${isDropTarget ? " is-drop-target" : ""}${isEmptyDropTarget ? " is-empty-drop-target" : ""}`}
+    >
       <h2>
         {date.toLocaleDateString("en-GB", {
           weekday: "long",
@@ -77,27 +48,31 @@ function DayColumn({
 
       <p>{date.toLocaleDateString("en-GB")}</p>
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
+      {isEmptyDropTarget && (
+        <div className="empty-day-drop-indicator" aria-hidden="true">
+          Drop task here
+        </div>
+      )}
+
+      <SortableContext
+        items={tasks.map((task) => `task:${task.id}`)}
+        strategy={verticalListSortingStrategy}
       >
-        <SortableContext
-          items={tasks.map((task) => task.id)}
-          strategy={verticalListSortingStrategy}
-        >
-          <div className="task-list">
-            {tasks.map((task) => (
-              <SortableTaskCard
-                key={task.id}
-                task={task}
-                onComplete={onComplete}
-                onDelete={onDelete}
-              />
-            ))}
-          </div>
-        </SortableContext>
-      </DndContext>
+        <div className="task-list">
+          {tasks.map((task) => (
+            <SortableTaskCard
+              key={task.id}
+              task={task}
+              dragId={`task:${task.id}`}
+              dropPosition={
+                insertionTargetTaskId === task.id ? insertionPosition : undefined
+              }
+              onComplete={onComplete}
+              onDelete={onDelete}
+            />
+          ))}
+        </div>
+      </SortableContext>
 
       <button className="add-task-button" onClick={() => setShowForm(true)}>
         + Add task

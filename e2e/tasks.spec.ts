@@ -1,5 +1,27 @@
 import { test, expect } from "@playwright/test";
 
+async function addTask(page: import("@playwright/test").Page, day: string, title: string) {
+  const column = page.locator(".day-column").filter({
+    has: page.getByRole("heading", { name: day }),
+  });
+  await column.getByRole("button", { name: /add task/i }).click();
+  await column.getByLabel("Task title").fill(title);
+  await column.locator('button[type="submit"]').click();
+}
+
+async function dragTaskTo(page: import("@playwright/test").Page, title: string, x: number, y: number) {
+  const task = page.locator(".task-card").filter({
+    has: page.getByRole("heading", { name: title }),
+  });
+  const box = await task.boundingBox();
+  if (!box) throw new Error(`Could not find task card: ${title}`);
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 15 });
+  await page.mouse.up();
+}
+
 // Create a task
 test("user can create a task", async ({ page }) => {
   await page.goto("/");
@@ -222,4 +244,185 @@ test("user can reorder tasks within a day", async ({ page }) => {
   await expect(
     refreshedMondayColumn.locator(".task-list .task-card h3"),
   ).toHaveText(["Second task", "First task"]);
+});
+
+test("moving a task below the last task preserves the new order after reload", async ({ page }) => {
+  await page.goto("/");
+  await addTask(page, "Monday", "Task 1");
+  await addTask(page, "Monday", "Task 2");
+  await addTask(page, "Monday", "Task 3");
+
+  const monday = page.locator(".day-column").filter({
+    has: page.getByRole("heading", { name: "Monday" }),
+  });
+  const task3 = monday.locator(".task-card").filter({
+    has: page.getByRole("heading", { name: "Task 3" }),
+  });
+  const task3Box = await task3.boundingBox();
+  if (!task3Box) throw new Error("Could not find Task 3 card");
+
+  await dragTaskTo(
+    page,
+    "Task 2",
+    task3Box.x + task3Box.width / 2,
+    task3Box.y + task3Box.height - 2,
+  );
+
+  const taskTitles = monday.locator(".task-list .task-card h3");
+  await expect(taskTitles).toHaveText(["Task 1", "Task 3", "Task 2"]);
+
+  await page.reload();
+  const refreshedMonday = page.locator(".day-column").filter({
+    has: page.getByRole("heading", { name: "Monday" }),
+  });
+  await expect(refreshedMonday.locator(".task-list .task-card h3")).toHaveText([
+    "Task 1",
+    "Task 3",
+    "Task 2",
+  ]);
+});
+
+test("user can move a task before a task in another day", async ({ page }) => {
+  await page.goto("/");
+  await addTask(page, "Monday", "Move before target");
+  await addTask(page, "Tuesday", "Tuesday target");
+
+  const target = page.locator(".task-card").filter({
+    has: page.getByRole("heading", { name: "Tuesday target" }),
+  });
+  const targetBox = await target.boundingBox();
+  if (!targetBox) throw new Error("Could not find destination task card");
+
+  await dragTaskTo(
+    page,
+    "Move before target",
+    targetBox.x + targetBox.width / 2,
+    targetBox.y + targetBox.height / 2,
+  );
+
+  const tuesday = page.locator(".day-column").filter({
+    has: page.getByRole("heading", { name: "Tuesday" }),
+  });
+  await expect(tuesday.locator(".task-list h3")).toHaveText([
+    "Move before target",
+    "Tuesday target",
+  ]);
+  await expect(
+    page.locator(".day-column").filter({
+      has: page.getByRole("heading", { name: "Monday" }),
+    }).locator(".task-list h3"),
+  ).toHaveCount(0);
+
+  await page.reload();
+  await expect(tuesday.locator(".task-list h3")).toHaveText([
+    "Move before target",
+    "Tuesday target",
+  ]);
+});
+
+test("user can drop a task into an empty day column", async ({ page }) => {
+  await page.goto("/");
+  await addTask(page, "Monday", "Move to empty day");
+
+  const wednesday = page.locator(".day-column").filter({
+    has: page.getByRole("heading", { name: "Wednesday" }),
+  });
+  const targetBox = await wednesday.boundingBox();
+  if (!targetBox) throw new Error("Could not find empty destination column");
+
+  await dragTaskTo(
+    page,
+    "Move to empty day",
+    targetBox.x + targetBox.width / 2,
+    targetBox.y + targetBox.height / 2,
+  );
+
+  await expect(wednesday.locator(".task-list h3")).toHaveText([
+    "Move to empty day",
+  ]);
+  await expect(wednesday.locator(".task-card")).toHaveAttribute(
+    "style",
+    /background-color/,
+  );
+});
+
+test("dropping in the general area of a populated day appends the task", async ({ page }) => {
+  await page.goto("/");
+  await addTask(page, "Monday", "Append by column drop");
+  await addTask(page, "Tuesday", "Existing first");
+  await addTask(page, "Tuesday", "Existing second");
+
+  const tuesday = page.locator(".day-column").filter({
+    has: page.getByRole("heading", { name: "Tuesday" }),
+  });
+  const columnBox = await tuesday.boundingBox();
+  if (!columnBox) throw new Error("Could not find populated destination column");
+
+  await dragTaskTo(
+    page,
+    "Append by column drop",
+    columnBox.x + columnBox.width / 2,
+    columnBox.y + columnBox.height - 18,
+  );
+
+  await expect(tuesday.locator(".task-list h3")).toHaveText([
+    "Existing first",
+    "Existing second",
+    "Append by column drop",
+  ]);
+});
+
+test("keyboard dragging can move a task between day columns", async ({ page }) => {
+  await page.goto("/");
+  await addTask(page, "Monday", "Keyboard move");
+  await addTask(page, "Tuesday", "Keyboard target");
+
+  const monday = page.locator(".day-column").filter({
+    has: page.getByRole("heading", { name: "Monday" }),
+  });
+  const draggable = monday.locator(".task-list > div").first();
+  await draggable.focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+
+  const tuesday = page.locator(".day-column").filter({
+    has: page.getByRole("heading", { name: "Tuesday" }),
+  });
+  await expect(tuesday.locator(".task-list h3")).toHaveText([
+    "Keyboard move",
+    "Keyboard target",
+  ]);
+});
+
+test("failed task saves leave a dragged task in its previous day", async ({ page }) => {
+  await page.goto("/");
+  await addTask(page, "Monday", "Task with failed move");
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "weekly-planner-tasks") throw new Error("Storage unavailable");
+      return originalSetItem.call(this, key, value);
+    };
+  });
+
+  const tuesday = page.locator(".day-column").filter({
+    has: page.getByRole("heading", { name: "Tuesday" }),
+  });
+  const targetBox = await tuesday.boundingBox();
+  if (!targetBox) throw new Error("Could not find destination day column");
+  await dragTaskTo(
+    page,
+    "Task with failed move",
+    targetBox.x + targetBox.width / 2,
+    targetBox.y + targetBox.height / 2,
+  );
+
+  await expect(page.getByRole("alert")).toContainText("Storage unavailable");
+  await expect(
+    page.locator(".day-column").filter({
+      has: page.getByRole("heading", { name: "Monday" }),
+    }).locator(".task-list h3"),
+  ).toHaveText(["Task with failed move"]);
+  await expect(tuesday.locator(".task-list h3")).toHaveCount(0);
 });

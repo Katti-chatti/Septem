@@ -73,3 +73,54 @@
 .task-card.completed .task-card-title h3 {
   text-decoration: line-through;
 }
+
+.sortable-task-card {
+  position: relative;
+  transition: opacity 140ms ease;
+}
+
+.sortable-task-card.is-dragging {
+  opacity: 0.2;
+}
+
+.sortable-task-card.drop-before::before,
+.sortable-task-card.drop-after::after {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  z-index: 2;
+  height: 3px;
+  background: var(--color-primary);
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px rgba(238, 231, 250, 0.9);
+  content: "";
+  pointer-events: none;
+}
+
+.sortable-task-card.drop-before::before {
+  top: -7px;
+}
+
+.sortable-task-card.drop-after::after {
+  bottom: -7px;
+}
+
+.task-drag-overlay {
+  pointer-events: none;
+  filter: drop-shadow(0 10px 18px rgba(48, 48, 68, 0.17));
+}
+
+.task-drag-overlay .task-card {
+  border-color: rgba(167, 139, 219, 0.55);
+  box-shadow: 0 0 0 2px rgba(238, 231, 250, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sortable-task-card {
+    transition: none !important;
+  }
+
+  .task-drag-overlay .task-card {
+    transition: none;
+  }
+}

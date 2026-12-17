@@ -5,12 +5,16 @@ import TaskCard from "./TaskCard";
 
 interface SortableTaskCardProps {
   task: Task;
+  dragId: string;
+  dropPosition?: "before" | "after";
   onComplete: (taskId: string) => void;
   onDelete: (taskId: string) => void;
 }
 
 function SortableTaskCard({
   task,
+  dragId,
+  dropPosition,
   onComplete,
   onDelete,
 }: SortableTaskCardProps) {
@@ -21,16 +25,30 @@ function SortableTaskCard({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: task.id });
+  } = useSortable({ id: dragId });
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
+    opacity: isDragging ? 0.2 : 1,
   };
 
+  const className = [
+    "sortable-task-card",
+    isDragging ? "is-dragging" : "",
+    dropPosition ? `drop-${dropPosition}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+    <div
+      ref={setNodeRef}
+      className={className}
+      style={style}
+      {...attributes}
+      {...listeners}
+    >
       <TaskCard task={task} onComplete={onComplete} onDelete={onDelete} />
     </div>
   );

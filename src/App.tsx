@@ -14,6 +14,7 @@ import {
   completeTask,
   deleteTask,
   getCompletedTaskCount,
+  moveTask,
 } from "./utils/taskUtils";
 import { downloadMonitoringReport } from "./utils/downloadReport";
 import { logEvent } from "./utils/logger";
@@ -110,23 +111,13 @@ function App() {
     }
   }
 
-  function handleReorderTasks(date: string, orderedTasks: Task[]) {
-    const reorderedById = new Map(
-      orderedTasks.map((task, index) => [
-        task.id,
-        { ...task, position: index },
-      ]),
-    );
-
-    const updatedTasks = tasks.map((task) => {
-      if (task.date !== date) {
-        return task;
-      }
-
-      return reorderedById.get(task.id) ?? task;
-    });
-
-    updateTasks(updatedTasks);
+  function handleMoveTask(
+    taskId: string,
+    date: string,
+    beforeTaskId?: string,
+  ) {
+    const updatedTasks = moveTask(tasks, taskId, date, beforeTaskId);
+    if (updatedTasks !== tasks) updateTasks(updatedTasks);
   }
 
   return (
@@ -177,7 +168,7 @@ function App() {
         onAddTask={handleAddTask}
         onComplete={handleCompleteTask}
         onDelete={handleDeleteTask}
-        onReorder={handleReorderTasks}
+        onMoveTask={handleMoveTask}
       />
     </main>
   );
