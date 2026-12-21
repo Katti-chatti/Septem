@@ -16,14 +16,45 @@ Try Septem here:
 - **Task management:** Create, complete, reopen, and delete tasks.
 - **Task descriptions:** Add additional information to individual tasks.
 - **Task colours:** Choose a colour for each task.
-- **Drag and drop:** Reorder tasks within the same day using drag and drop.
-- **Keyboard accessibility:** Reorder tasks using keyboard controls.
+- **Drag and drop:** Reorder tasks within a day or move tasks between days. Dropping on a task inserts before it; dropping elsewhere in a day appends the task, including when the day is empty.
+- **Keyboard drag and drop:** Start and finish a drag with the keyboard, use the arrow keys to navigate, and move tasks between days.
 - **Persistent task order:** Task positions are saved in localStorage and restored after refreshing the page.
 - **Week navigation:** Navigate between weeks or return to the current week.
 - **Task summaries:** See the number of ongoing and completed tasks for the selected week.
 - **Persistent storage:** Tasks are saved in localStorage and remain available after refreshing the page.
 - **Responsive design:** Layout adapts to desktop, tablet, and mobile screens.
 - **Monitoring report:** Download a `log.txt` file containing monitoring metrics and event history.
+
+Drag and drop is implemented with `@dnd-kit/core` sensors and `DndContext`, `@dnd-kit/sortable`'s `SortableContext` and `useSortable`, and `@dnd-kit/utilities` for transforms. Each day is a droppable container; task movement and contiguous position updates are handled by the task utilities before the updated task list is saved to localStorage.
+
+## Accessibility
+
+Recent accessibility work was guided by WCAG 2.2 AA contrast and target-size requirements. This describes the improvements made; it is not a claim that every WCAG criterion or audit passes.
+
+- Darker complementary purple and muted text colors improve contrast for headings, labels, navigation, and buttons while keeping the pastel task colors.
+- Keyboard focus indicators are provided for navigation, buttons, form controls, task checkboxes, and task color choices.
+- Task checkboxes have a 24 × 24 CSS pixel hit area with a smaller visible control. Primary buttons and task color choices use larger touch areas where practical.
+- The selected task color has a checkmark indicator, so selection is not shown by color alone.
+- Completed cards use a muted background while keeping task text readable; completion is also shown by the checked checkbox and struck-through title.
+- Dragging displays a task overlay, highlights the destination day, and shows insertion or empty-day feedback.
+- Responsive layouts and enlarged control hit areas support touch use on mobile, tablet, and desktop.
+
+The Playwright suite includes a keyboard drag-and-drop test. It does not currently include automated contrast-ratio, focus-appearance, responsive viewport, or touch-target-size assertions. No current Lighthouse score is documented here.
+
+## Security
+
+The live production response for the Render demo was checked on 2026-12-21. It currently returns these headers:
+
+- **Content-Security-Policy:** `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'`. This restricts script and other resource sources, blocks plugins and framing, and requires Trusted Types for script-related DOM injection sinks in supporting browsers. The policy permits inline styles through `style-src 'unsafe-inline'`.
+- **Cross-Origin-Opener-Policy:** `same-origin`. This separates the page's browsing context group from cross-origin documents.
+
+`require-trusted-types-for 'script'` is a directive in the CSP header, not a separate response header. The repository does not contain the Render header configuration; the values above were verified from the live response.
+
+Task titles and descriptions are rendered as ordinary React text in `TaskCard`, rather than injected as HTML. The application source does not use `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `dangerouslySetInnerHTML`, and it does not define a custom Trusted Types policy.
+
+## HTML metadata
+
+`index.html` sets the document language to English, a viewport for responsive sizing, a page title, and a meta description. It also declares the light color scheme and pastel theme color, links the ICO and 16 × 16 / 32 × 32 PNG favicons, and links an Apple touch icon. Open Graph title, description, type, and URL metadata are present as well.
 
 ## Technologies
 
@@ -91,6 +122,7 @@ The unit tests cover:
 - Task completion and reopening.
 - Task deletion.
 - Completed task counting.
+- Task reordering and cross-day moves, including contiguous positions and preservation of unrelated task properties.
 - Date and week calculations.
 - Saving and loading tasks.
 - Empty and invalid input.
@@ -111,10 +143,13 @@ The Playwright tests verify important user workflows, including:
 - Deleting tasks.
 - Persisting tasks after refreshing the page.
 - Selecting task colours.
-- Reordering tasks using drag and drop.
-- Persisting the new task order after refreshing the page.
+- Reordering tasks within a day and persisting their order after refreshing.
+- Moving tasks between days, including insertion before a task, dropping into an empty day, and appending in a populated day.
+- Persisting a cross-day move after refreshing the page.
+- Moving a task between days with the keyboard.
+- Preserving the previous task state when a drag-and-drop save fails.
 
-These tests verify that the application works correctly from the user's perspective.
+The current Playwright configuration runs these end-to-end tests in Chromium. It does not contain dedicated tests for accessibility contrast, focus-ring appearance, or responsive touch-target measurements.
 
 ## Logging and Monitoring
 
@@ -194,11 +229,11 @@ The following results have been achieved during development:
 
 | Test suite | Tests passed |
 | ---------- | -----------: |
-| Vitest     |           36 |
-| Playwright |            6 |
-| **Total**  |       **42** |
+| Vitest     |           42 |
+| Playwright |           12 |
+| **Total**  |       **54** |
 
-Both test suites completed successfully during local testing.
+Both suites completed successfully during local testing on 2026-12-21. The Playwright suite includes same-day and cross-day drag-and-drop coverage, plus a keyboard cross-day move. It does not include dedicated Lighthouse, contrast-ratio, or responsive touch-target tests.
 
 ## Analysis and Reflection
 
@@ -206,7 +241,7 @@ Both test suites completed successfully during local testing.
 
 The unit tests using Vitest focused on identifying problems in individual functions and utilities. They covered invalid or empty input, task creation and deletion, status changes, date calculations, and localStorage behaviour, including storage failures.
 
-The E2E tests using Playwright focused on complete user workflows. They verified that users could create, complete, and delete tasks, that tasks persisted after refreshing the page, that task colour selection worked correctly, and that tasks could be reordered using drag and drop.
+The E2E tests using Playwright focused on complete user workflows. They cover task creation, completion and deletion, colour selection, refresh persistence, same-day reordering, cross-day movement (including keyboard movement), empty-day drops, and failed saves.
 
 The main difference is that unit tests verify individual parts of the application, while E2E tests verify that multiple parts work together from the user's perspective.
 

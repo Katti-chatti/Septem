@@ -6,27 +6,79 @@
   background: #ffffff;
   border: 1px solid var(--color-border);
   border-radius: 10px;
-  transition: opacity 0.2s ease;
 }
 
 .task-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 6px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  row-gap: 6px;
+  min-height: 44px;
+  padding-right: 32px;
 }
 
 .task-card-title {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
 }
 
-.task-card-title input {
-  margin-top: 3px;
-  accent-color: var(--color-primary);
+.task-completion-control {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   cursor: pointer;
+}
+
+.task-completion-control input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.task-checkbox-visual {
+  position: relative;
+  display: block;
+  width: 11px;
+  height: 11px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary-strong);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--color-surface);
+  transform: scale(1.8);
+}
+
+.task-completion-control input:checked + .task-checkbox-visual {
+  background: #7866a1;
+}
+
+.task-completion-control input:checked + .task-checkbox-visual::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 6px;
+  border: solid #ffffff;
+  border-width: 0 1px 1px 0;
+  content: "";
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.task-completion-control input:focus-visible + .task-checkbox-visual {
+  outline: 2px solid var(--color-primary-strong);
+  outline-offset: 3px;
 }
 
 .task-card-title h3 {
@@ -46,9 +98,23 @@
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 479px) {
+  .task-card-header {
+    row-gap: 4px;
+  }
+}
+
 .delete-task-button {
-  flex-shrink: 0;
-  padding: 0 3px;
+  position: absolute;
+  top: 0;
+  right: -12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   color: var(--color-text-muted);
   background: transparent;
   border: none;
@@ -61,13 +127,21 @@
     color 0.2s ease;
 }
 
+.delete-task-button:focus-visible {
+  outline: 3px solid var(--color-primary-strong);
+  outline-offset: 2px;
+}
+
 .delete-task-button:hover {
-  color: #c45b68;
+  color: var(--color-primary-strong);
   background: #fff0f1;
 }
 
 .task-card.completed {
-  opacity: 0.6;
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--task-color, #ffffff) 70%, #e7e6ec),
+    color-mix(in srgb, var(--task-color, #ffffff) 70%, #e7e6ec)
+  );
 }
 
 .task-card.completed .task-card-title h3 {
@@ -79,8 +153,10 @@
   transition: opacity 140ms ease;
 }
 
-.sortable-task-card.is-dragging {
-  opacity: 0.2;
+.sortable-task-card.is-dragging .task-card {
+  outline: 2px dashed var(--color-primary-strong);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(238, 231, 250, 0.9);
 }
 
 .sortable-task-card.drop-before::before,

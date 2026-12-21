@@ -15,6 +15,7 @@
   --color-primary-strong: #6d559e;
   --color-primary-strong-hover: #594486;
   --color-primary-light: #eee7fa;
+  --color-control-border: #81768f;
 
   /* Supporting pastel colours */
   --color-lavender: #e9ddfc;
@@ -152,6 +153,7 @@ p {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
   gap: 8px;
   padding: 11px 18px;
 
@@ -187,7 +189,7 @@ p {
 }
 
 .download-report-button:focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid var(--color-primary-strong);
   outline-offset: 3px;
 }
 

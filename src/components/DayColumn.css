@@ -16,7 +16,7 @@
 }
 
 .day-column.is-drop-target {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-strong);
   background-color: #fdfbff;
   box-shadow:
     0 0 0 2px var(--color-primary-light),
@@ -31,9 +31,9 @@
   align-items: center;
   justify-content: center;
   min-height: 38px;
-  color: #806bb0;
+  color: var(--color-primary-strong);
   background: rgba(238, 231, 250, 0.58);
-  border: 1px dashed rgba(167, 139, 219, 0.72);
+  border: 1px dashed var(--color-primary-strong);
   border-radius: 10px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -73,6 +73,7 @@
 
 .add-task-button {
   width: 100%;
+  min-height: 44px;
   padding: 9px 12px;
   color: #ffffff;
   background: var(--color-primary-strong);
