@@ -12,6 +12,8 @@
 
   /* Brand colours */
   --color-primary: #a78bdb;
+  --color-primary-strong: #6d559e;
+  --color-primary-strong-hover: #594486;
   --color-primary-light: #eee7fa;
 
   /* Supporting pastel colours */
@@ -24,7 +26,7 @@
   --color-background: #f8f7fc;
   --color-surface: #ffffff;
   --color-text: #303044;
-  --color-text-muted: #858397;
+  --color-text-muted: #5f5d6e;
   --color-border: #eeedf3;
 
   /* Shape and spacing */
@@ -78,7 +80,7 @@ p {
 }
 
 .brand h1 {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 2.5rem;
   margin-bottom: 4px;
   font-weight: 800;
@@ -113,7 +115,7 @@ p {
 }
 
 .summary-item strong {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 1.4rem;
 }
 
@@ -154,9 +156,9 @@ p {
   padding: 11px 18px;
 
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
 
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-strong);
   border-radius: 10px;
 
   font: inherit;
@@ -176,7 +178,7 @@ p {
 }
 
 .download-report-button:hover {
-  background: var(--color-primary);
+  background: var(--color-primary-strong);
   color: white;
 }
 

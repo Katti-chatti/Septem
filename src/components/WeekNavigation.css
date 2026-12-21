@@ -43,12 +43,12 @@
 
 .week-navigation .today-button {
   color: #ffffff;
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--color-primary-strong);
+  border-color: var(--color-primary-strong);
   font-size: 0.85rem;
   font-weight: 700;
 }
 
 .week-navigation .today-button:hover {
-  background: #9273c8;
+  background: var(--color-primary-strong-hover);
 }
