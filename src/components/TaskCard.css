@@ -2,20 +2,25 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
+  padding: 8px 12px;
   background: #ffffff;
   border: 1px solid var(--color-border);
   border-radius: 10px;
 }
 
 .task-card-header {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  row-gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  column-gap: 8px;
+  align-items: start;
   min-height: 44px;
-  padding-right: 32px;
+}
+
+.task-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .task-card-title {
@@ -98,22 +103,29 @@
   overflow-wrap: anywhere;
 }
 
+.task-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  justify-content: flex-start;
+  gap: 0;
+}
+
 @media (max-width: 479px) {
   .task-card-header {
-    row-gap: 4px;
+    column-gap: 6px;
   }
 }
 
 .delete-task-button {
-  position: absolute;
-  top: 0;
-  right: -12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
   padding: 0;
   color: var(--color-text-muted);
   background: transparent;
@@ -125,6 +137,40 @@
   transition:
     background 0.2s ease,
     color 0.2s ease;
+}
+
+.edit-task-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.edit-task-button:focus-visible {
+  outline: 3px solid var(--color-primary-strong);
+  outline-offset: 2px;
+}
+
+.edit-task-button:hover:not(:disabled) {
+  color: var(--color-primary-strong);
+  background: #eee7fa;
+}
+
+.edit-task-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .delete-task-button:focus-visible {

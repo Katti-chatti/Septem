@@ -1,11 +1,12 @@
 .week-view {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(220px, 1fr));
   gap: 20px;
+  overflow-x: auto;
 }
 
 /* Tablet */
-@media (max-width: 1199px) {
+@media (max-width: 1779px) {
   .week-view {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
@@ -13,7 +14,7 @@
 }
 
 /* Small tablet */
-@media (max-width: 767px) {
+@media (max-width: 879px) {
   .week-view {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -21,7 +22,7 @@
 }
 
 /* Mobile */
-@media (max-width: 479px) {
+@media (max-width: 599px) {
   .week-view {
     grid-template-columns: 1fr;
   }

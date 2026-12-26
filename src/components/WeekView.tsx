@@ -33,6 +33,12 @@ interface WeekViewProps {
   onComplete: (taskId: string) => void;
   onDelete: (taskId: string) => void;
   onMoveTask: (taskId: string, date: string, beforeTaskId?: string) => void;
+  onUpdateTask: (
+    taskId: string,
+    title: string,
+    description: string,
+    color: TaskColor,
+  ) => boolean;
 }
 
 function WeekView({
@@ -42,6 +48,7 @@ function WeekView({
   onComplete,
   onDelete,
   onMoveTask,
+  onUpdateTask,
 }: WeekViewProps) {
   const [dragPreview, setDragPreview] = useState<{
     task: Task;
@@ -51,6 +58,7 @@ function WeekView({
   const [keyboardDestinationDate, setKeyboardDestinationDate] = useState<
     string | null
   >(null);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -58,6 +66,17 @@ function WeekView({
   );
 
   const keyboardDrag = useRef<{ taskId: string; destinationDate: string } | null>(null);
+
+  function handleSaveChanges(
+    taskId: string,
+    title: string,
+    description: string,
+    color: TaskColor,
+  ): boolean {
+    const saved = onUpdateTask(taskId, title, description, color);
+    if (saved) setEditingTaskId(null);
+    return saved;
+  }
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -255,6 +274,10 @@ function WeekView({
               }
               onComplete={onComplete}
               onDelete={onDelete}
+              editingTaskId={editingTaskId}
+              onStartEdit={setEditingTaskId}
+              onSaveChanges={handleSaveChanges}
+              onCancelEdit={() => setEditingTaskId(null)}
               insertionTargetTaskId={overTask?.id}
               insertionPosition={overTaskPosition}
             />
@@ -280,6 +303,7 @@ function WeekView({
               task={dragPreview.task}
               onComplete={() => undefined}
               onDelete={() => undefined}
+              onEdit={() => undefined}
             />
           </div>
         )}

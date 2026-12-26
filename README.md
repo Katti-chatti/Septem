@@ -13,16 +13,19 @@ Try Septem here:
 ## Features
 
 - **Weekly overview:** View tasks organized into seven daily columns, Monday through Sunday.
-- **Task management:** Create, complete, reopen, and delete tasks.
+- **Task management:** Create, complete, reopen, edit, and delete tasks.
 - **Task descriptions:** Add additional information to individual tasks.
-- **Task colours:** Choose a colour for each task.
+- **Inline task editing:** Edit a task's title, description, and colour within its day column. Save or cancel the draft; ongoing and completed tasks remain in their original day and position, with their ID and completion status preserved. Successfully saved changes are persisted in localStorage. If saving fails, the editor stays open with the draft.
+- **Live colour previews:** Add and Edit forms immediately preview the selected task colour across the full rounded form card. Previewing does not create, update, or save a task; Cancel discards the draft, while Add or Save commits the selected colour through the existing storage flow.
+- **Task colours:** Choose from Septem's existing pastel palette for each task.
+- **Compact task cards:** The task title and description stay prominent, with Delete above Edit in a compact vertical action area.
 - **Drag and drop:** Reorder tasks within a day or move tasks between days. Dropping on a task inserts before it; dropping elsewhere in a day appends the task, including when the day is empty.
 - **Keyboard drag and drop:** Start and finish a drag with the keyboard, use the arrow keys to navigate, and move tasks between days.
 - **Persistent task order:** Task positions are saved in localStorage and restored after refreshing the page.
 - **Week navigation:** Navigate between weeks or return to the current week.
 - **Task summaries:** See the number of ongoing and completed tasks for the selected week.
 - **Persistent storage:** Tasks are saved in localStorage and remain available after refreshing the page.
-- **Responsive design:** Layout adapts to desktop, tablet, and mobile screens.
+- **Responsive design:** Day columns adapt to the available screen space and use wider columns when the planner has room. The layout supports desktop, tablet, and mobile screens, with horizontal scrolling where needed.
 - **Monitoring report:** Download a `log.txt` file containing monitoring metrics and event history.
 
 Drag and drop is implemented with `@dnd-kit/core` sensors and `DndContext`, `@dnd-kit/sortable`'s `SortableContext` and `useSortable`, and `@dnd-kit/utilities` for transforms. Each day is a droppable container; task movement and contiguous position updates are handled by the task utilities before the updated task list is saved to localStorage.
@@ -33,6 +36,7 @@ Recent accessibility work was guided by WCAG 2.2 AA contrast and target-size req
 
 - Darker complementary purple and muted text colors improve contrast for headings, labels, navigation, and buttons while keeping the pastel task colors.
 - Keyboard focus indicators are provided for navigation, buttons, form controls, task checkboxes, and task color choices.
+- Task cards provide keyboard-accessible Edit and Delete actions with task-specific accessible names and visible focus indicators. The actions are stacked vertically, with Delete above Edit.
 - Task checkboxes have a 24 × 24 CSS pixel hit area with a smaller visible control. Primary buttons and task color choices use larger touch areas where practical.
 - The selected task color has a checkmark indicator, so selection is not shown by color alone.
 - Completed cards use a muted background while keeping task text readable; completion is also shown by the checked checkbox and struck-through title.
@@ -81,7 +85,7 @@ Task titles and descriptions are rendered as ordinary React text in `TaskCard`, 
 Clone the repository:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Katti-chatti/Septem.git
 ```
 
 Navigate to the project folder:
@@ -123,10 +127,12 @@ The unit tests cover:
 - Task deletion.
 - Completed task counting.
 - Task reordering and cross-day moves, including contiguous positions and preservation of unrelated task properties.
+- Updating task titles, descriptions, and colours while preserving task metadata and completion status.
 - Date and week calculations.
 - Saving and loading tasks.
-- Empty and invalid input.
+- Empty and invalid input, including edit-title validation.
 - Storage failures and invalid stored data.
+- Form colour previews and retaining an edit draft when saving fails.
 
 ### End-to-end tests – Playwright
 
@@ -139,6 +145,9 @@ npm run test:e2e
 The Playwright tests verify important user workflows, including:
 
 - Creating tasks.
+- Editing task details inline, cancelling edits, and preserving task position and completion status.
+- Persisting edits after refreshing the page and retaining a draft after a simulated storage failure.
+- Selecting task colours when creating or editing tasks, and returning keyboard focus after editing.
 - Completing tasks.
 - Deleting tasks.
 - Persisting tasks after refreshing the page.
@@ -148,6 +157,7 @@ The Playwright tests verify important user workflows, including:
 - Persisting a cross-day move after refreshing the page.
 - Moving a task between days with the keyboard.
 - Preserving the previous task state when a drag-and-drop save fails.
+- Confirming edit controls do not initiate dragging and that other tasks remain draggable.
 
 The current Playwright configuration runs these end-to-end tests in Chromium. It does not contain dedicated tests for accessibility contrast, focus-ring appearance, or responsive touch-target measurements.
 
@@ -229,11 +239,11 @@ The following results have been achieved during development:
 
 | Test suite | Tests passed |
 | ---------- | -----------: |
-| Vitest     |           42 |
-| Playwright |           12 |
-| **Total**  |       **54** |
+| Vitest     |           63 |
+| Playwright |           20 |
+| **Total**  |       **83** |
 
-Both suites completed successfully during local testing on 2026-12-21. The Playwright suite includes same-day and cross-day drag-and-drop coverage, plus a keyboard cross-day move. It does not include dedicated Lighthouse, contrast-ratio, or responsive touch-target tests.
+Both suites completed successfully during local testing on 2026-12-26. The Playwright suite includes same-day and cross-day drag-and-drop coverage, plus a keyboard cross-day move. It does not include dedicated Lighthouse, contrast-ratio, or responsive touch-target tests.
 
 ## Analysis and Reflection
 

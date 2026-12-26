@@ -15,6 +15,7 @@ import {
   deleteTask,
   getCompletedTaskCount,
   moveTask,
+  updateTask,
 } from "./utils/taskUtils";
 import { downloadMonitoringReport } from "./utils/downloadReport";
 import { logEvent } from "./utils/logger";
@@ -103,6 +104,18 @@ function App() {
     updateTasks(updatedTasks);
   }
 
+  function handleUpdateTask(
+    taskId: string,
+    title: string,
+    description: string,
+    color: TaskColor,
+  ): boolean {
+    const updatedTasks = updateTask(tasks, taskId, title, description, color);
+    if (updatedTasks === tasks) return false;
+
+    return updateTasks(updatedTasks);
+  }
+
   function handleDeleteTask(taskId: string) {
     const updatedTasks = deleteTask(tasks, taskId);
 
@@ -169,6 +182,7 @@ function App() {
         onComplete={handleCompleteTask}
         onDelete={handleDeleteTask}
         onMoveTask={handleMoveTask}
+        onUpdateTask={handleUpdateTask}
       />
     </main>
   );

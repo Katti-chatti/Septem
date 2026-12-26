@@ -26,6 +26,33 @@ export function createTask(
   };
 }
 
+export function updateTask(
+  tasks: Task[],
+  taskId: string,
+  title: string,
+  description: string,
+  color: TaskColor,
+): Task[] {
+  const trimmedTitle = title.trim();
+
+  if (!trimmedTitle) {
+    throw new Error("Task title cannot be empty");
+  }
+
+  const taskIndex = tasks.findIndex((task) => task.id === taskId);
+  if (taskIndex === -1) return tasks;
+
+  const updatedTasks = [...tasks];
+  updatedTasks[taskIndex] = {
+    ...tasks[taskIndex],
+    title: trimmedTitle,
+    description: description.trim(),
+    color,
+  };
+
+  return updatedTasks;
+}
+
 export function completeTask(tasks: Task[], taskId: string): Task[] {
   return tasks.map((task) =>
     task.id === taskId

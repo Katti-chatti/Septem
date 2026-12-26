@@ -5,6 +5,7 @@ import {
   getCompletedTaskCount,
   moveTask,
   reorderTasks,
+  updateTask,
 } from "../utils/taskUtils";
 
 import type { Task } from "../types/task.types";
@@ -55,6 +56,102 @@ describe("createTask", () => {
     expect(() => createTask("   ", "", "2026-11-27", 0)).toThrow(
       "Task title cannot be empty",
     );
+  });
+});
+
+describe("updateTask", () => {
+  const tasks: Task[] = [
+    {
+      id: "1",
+      title: "Study React",
+      description: "Practise hooks",
+      status: "ongoing",
+      date: "2026-11-27",
+      color: "#FFFFFF",
+      position: 0,
+    },
+    {
+      id: "2",
+      title: "Study TypeScript",
+      description: "Review types",
+      status: "completed",
+      date: "2026-11-28",
+      color: "#E9DDFC",
+      position: 3,
+    },
+    {
+      id: "3",
+      title: "Other task",
+      description: "",
+      status: "ongoing",
+      date: "2026-11-27",
+      color: "#FFE2D5",
+      position: 1,
+    },
+  ];
+
+  it("updates the title", () => {
+    const result = updateTask(tasks, "1", "Read React", "Practise hooks", "#FFFFFF");
+
+    expect(result[0].title).toBe("Read React");
+  });
+
+  it("updates the description and colour", () => {
+    const result = updateTask(tasks, "1", "Study React", "Build an app", "#D9F3E5");
+
+    expect(result[0].description).toBe("Build an app");
+    expect(result[0].color).toBe("#D9F3E5");
+  });
+
+  it("updates all editable properties and preserves task metadata", () => {
+    const result = updateTask(tasks, "2", "Finish project", "Polish UI", "#DCEBFF");
+
+    expect(result[1]).toEqual({
+      ...tasks[1],
+      title: "Finish project",
+      description: "Polish UI",
+      color: "#DCEBFF",
+    });
+    expect(result[1].status).toBe("completed");
+  });
+
+  it("leaves other tasks unchanged and preserves array order", () => {
+    const result = updateTask(tasks, "2", "Finish project", "Polish UI", "#DCEBFF");
+
+    expect(result.map((task) => task.id)).toEqual(["1", "2", "3"]);
+    expect(result[0]).toBe(tasks[0]);
+    expect(result[2]).toBe(tasks[2]);
+  });
+
+  it("does not mutate the original array or updated task", () => {
+    const originalArray = [...tasks];
+    const originalTask = { ...tasks[0] };
+
+    const result = updateTask(tasks, "1", "Read React", "New description", "#E9DDFC");
+
+    expect(result).not.toBe(tasks);
+    expect(result[0]).not.toBe(tasks[0]);
+    expect(tasks).toEqual(originalArray);
+    expect(tasks[0]).toEqual(originalTask);
+  });
+
+  it("trims the title and description", () => {
+    const result = updateTask(tasks, "1", "  Read React  ", "  Build an app  ", "#FFFFFF");
+
+    expect(result[0].title).toBe("Read React");
+    expect(result[0].description).toBe("Build an app");
+  });
+
+  it.each(["", "   "])("rejects an empty title %j", (title) => {
+    expect(() => updateTask(tasks, "1", title, "Description", "#FFFFFF")).toThrow(
+      "Task title cannot be empty",
+    );
+  });
+
+  it("returns the original array when the task ID does not exist", () => {
+    const result = updateTask(tasks, "missing", "New title", "Description", "#FFFFFF");
+
+    expect(result).toBe(tasks);
   });
 });
 

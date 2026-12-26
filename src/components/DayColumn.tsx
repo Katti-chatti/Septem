@@ -14,6 +14,15 @@ interface DayColumnProps {
   onAddTask: (title: string, description: string, color: TaskColor) => void;
   onComplete: (taskId: string) => void;
   onDelete: (taskId: string) => void;
+  editingTaskId: string | null;
+  onStartEdit: (taskId: string) => void;
+  onSaveChanges: (
+    taskId: string,
+    title: string,
+    description: string,
+    color: TaskColor,
+  ) => boolean;
+  onCancelEdit: () => void;
   dragId: string;
   isDropTarget: boolean;
   insertionTargetTaskId?: string;
@@ -26,6 +35,10 @@ function DayColumn({
   onAddTask,
   onComplete,
   onDelete,
+  editingTaskId,
+  onStartEdit,
+  onSaveChanges,
+  onCancelEdit,
   dragId,
   isDropTarget,
   insertionTargetTaskId,
@@ -69,6 +82,11 @@ function DayColumn({
               }
               onComplete={onComplete}
               onDelete={onDelete}
+              isEditing={editingTaskId === task.id}
+              editDisabled={editingTaskId !== null && editingTaskId !== task.id}
+              onEdit={() => onStartEdit(task.id)}
+              onSaveChanges={onSaveChanges}
+              onCancelEdit={onCancelEdit}
             />
           ))}
         </div>
